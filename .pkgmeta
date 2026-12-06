@@ -7,5 +7,4 @@ ignore:
   - .gitattributes
   - .pkgmeta
   - AGENTS.md
-  - CURSEFORGE.md
   - Art

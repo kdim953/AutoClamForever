@@ -22,6 +22,12 @@
   (Interface 16xxx = Forever) on any pushed tag; uploading needs the `CF_API_KEY` repo secret,
   which the owner manages (never handle the token). Manual "Run workflow" = dry run, zip as an
   artifact. CurseForge's own automatic packaging stays OFF to avoid double uploads.
+- Wago Addons (addons.wago.io/addons/autoclamforever) pulls releases from GitHub Releases via its
+  own webhook (target Forever; zip must end in -forever.zip). No Wago token in the workflow, so
+  never add X-Wago-ID/WAGO_API_TOKEN too, or releases upload twice.
+- README.md IS the store description (Wago imports it from GitHub; CurseForge gets it pasted).
+  Keep it in step with features. Credit links stay platform-neutral (GitHub), except the original
+  AutoClam, which only exists on CurseForge.
 - Received lockboxes: a lockbox (ns.LOCKED or user-added) first seen *still locked* while Mail/Trade/
   GuildBank is open (or within 5s of MAIL_CLOSED/TRADE_CLOSED/GUILDBANKFRAME_CLOSED) is someone
   else's: its item GUID goes in db.receivedLockboxes (pruned after 60 days unseen) and it is never

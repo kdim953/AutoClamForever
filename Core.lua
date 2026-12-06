@@ -17,6 +17,8 @@ local DEFAULTS = {
 	outsideInstancesOnly = false,
 	soloOnly = false,
 	openWithFishingPole = false,
+	sealReceivedLockboxes = true,
+	receivedLockboxes = {}, -- [itemGUID] = last seen (time()); lockboxes that arrived locked from another player
 	statusMessages = true,
 	ignoreNotices = true,
 	autoLootWarning = true,

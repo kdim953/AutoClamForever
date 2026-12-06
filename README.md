@@ -18,6 +18,9 @@ WoW Forever.
 - **Holds off when it should:** in combat, while casting, stealthed, at a
   vendor, mailbox, bank, auction house or trade window, and optionally inside
   dungeons and raids, while grouped, or with a fishing pole equipped.
+- **Leaves other players' lockboxes alone.** A lockbox that arrives still locked by mail,
+  trade or from the guild bank (a rogue picking boxes for friends) is never opened
+  automatically, even after it's picked. Boxes that come back already unlocked open as usual.
 - **Auto Loot warning.** Without Auto Loot, every container leaves a loot window
   to click, so you're told at login. `/acf autoloot` turns it on.
 - **Minimap button.** Left-click turns auto-opening on or off, right-click opens

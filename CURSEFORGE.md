@@ -12,6 +12,8 @@
 
 🔐 **Lockboxes too, once they're unlocked.** AutoClam can't pick a lock, but the moment a rogue (or a key) opens one, it pops open like everything else.
 
+🤝 **Safe for rogues who pick for others.** A lockbox that arrives still locked by mail, trade or from the guild bank belongs to someone else, so AutoClam never opens it, even after you pick it. Your own lockboxes still open once picked, and a box that comes back to its owner already unlocked opens as usual.
+
 📋 **The Openables List.** All 239 containers WoW Forever can open, each set to **Open** or **Ignore**. Search it, filter it, flip any item with one click, remove what you never want touched, or add your own: type an item ID, shift-click a link, drag an item in, or pick from the containers in your bags.
 
 💰 **Smart defaults.** 25 containers start on Ignore because they're usually worth more sealed or hold something you'll want to choose when to open: raid gem sacks, Love is in the Air gifts, and containers holding unique or Bind on Pickup loot. Change any of them in a click.
@@ -40,6 +42,7 @@
 
 - **Everything on the Openables List set to Open**, as long as you meet its level requirement.
 - **Locked boxes wait** in your bags until they're unlocked, then open automatically.
+- **Other players' lockboxes stay sealed.** If a lockbox arrives still locked by mail, trade or from the guild bank, it's someone else's box: it's never opened automatically, even after you pick it. You'll get a chat line saying so once it's unlocked.
 - **Items you add yourself** work exactly like the built-in ones. Gear and bags can't be added, since "opening" them would equip them.
 
 ### What doesn't
@@ -72,6 +75,7 @@ Open with `/acf`, the minimap button, or *Options → AddOns → AutoClam Foreve
 - Only outside dungeons and raids
 - Only when not in a group
 - Keep opening with a fishing pole equipped
+- Leave other players' lockboxes sealed
 - Chat message when opening pauses for bag space
 - Chat message when an ignored container lands in your bags
 - Warn at login when Auto Loot is off

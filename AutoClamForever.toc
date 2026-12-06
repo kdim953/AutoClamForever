@@ -2,7 +2,7 @@
 ## Title: AutoClam Forever
 ## Notes: Opens clams, coin purses, crates and unlocked lockboxes in your bags automatically. /acf for options.
 ## Author: kdim953
-## Version: 1.1.0
+## Version: 1.2.0
 ## IconTexture: Interface\Icons\INV_Misc_Shell_03
 ## OptionalDeps: EllesmereUI
 ## SavedVariables: AUTOCLAMFOREVER_DB

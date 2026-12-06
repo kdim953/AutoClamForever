@@ -22,3 +22,7 @@
   (Interface 16xxx = Forever) on any pushed tag; uploading needs the `CF_API_KEY` repo secret,
   which the owner manages (never handle the token). Manual "Run workflow" = dry run, zip as an
   artifact. CurseForge's own automatic packaging stays OFF to avoid double uploads.
+- Received lockboxes: a lockbox (ns.LOCKED or user-added) first seen *still locked* while Mail/Trade/
+  GuildBank is open (or within 5s of MAIL_CLOSED/TRADE_CLOSED/GUILDBANKFRAME_CLOSED) is someone
+  else's: its item GUID goes in db.receivedLockboxes (pruned after 60 days unseen) and it is never
+  auto-opened while db.sealReceivedLockboxes is on. Arriving already unlocked = owner's box back.

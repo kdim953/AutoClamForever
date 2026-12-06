@@ -197,6 +197,86 @@ local function MeetsLevel(itemID, level)
 	return not required or required <= level
 end
 
+--------------------------------------------------------------------------------
+-- Other players' lockboxes
+--------------------------------------------------------------------------------
+
+--[[
+    Rogues get lockboxes mailed or traded to them to pick for their owners. A
+    lockbox that arrives *still locked* through the mailbox, a trade or the guild
+    bank is someone else's: it's remembered by its item GUID (which survives bag
+    sorting and relogs) and never opened automatically, even once picked. A box
+    that arrives already unlocked (the owner getting it back from the rogue)
+    opens as usual, and so do boxes the player looted themselves.
+
+    Items can land a moment after the window closes (a finished trade), so
+    "receiving" lasts RECEIVE_GRACE seconds past the close.
+]]
+local RECEIVING_FRAMES = { "MailFrame", "TradeFrame", "GuildBankFrame" }
+local RECEIVE_GRACE = 5
+local RECEIVED_KEEP_SECONDS = 60 * 24 * 60 * 60 -- forget a box unseen for 60 days
+local receivingUntil = 0
+local knownLockboxes, lockboxesSeeded = {}, false
+local toldSealed = {}
+
+local function IsReceiving()
+	if GetTime() < receivingUntil then
+		return true
+	end
+	for _, name in ipairs(RECEIVING_FRAMES) do
+		local frame = _G[name]
+		if frame and frame:IsShown() then
+			return true
+		end
+	end
+	return false
+end
+
+local function SlotGUID(bag, slot)
+	local location = ItemLocation:CreateFromBagAndSlot(bag, slot)
+	return location and location:IsValid() and C_Item.GetItemGUID(location) or nil
+end
+
+-- Learns where each lockbox came from the first time it's seen. Returns the
+-- box's GUID when it's another player's and should stay sealed.
+local function OthersLockboxGUID(bag, slot, itemID)
+	if not ns.LOCKED[itemID] and not ns.IsUserAdded(itemID) then
+		return nil
+	end
+	local guid = SlotGUID(bag, slot)
+	if not guid then
+		return nil
+	end
+	local received = ns.db.receivedLockboxes
+	if not knownLockboxes[guid] then
+		knownLockboxes[guid] = true
+		-- The first scan of a session only learns what's already there.
+		if lockboxesSeeded and not received[guid] and IsReceiving() and TooltipHasLine(bag, slot, LOCKED) then
+			received[guid] = time()
+		end
+	end
+	if not received[guid] then
+		return nil
+	end
+	received[guid] = time() -- last seen, for pruning
+	return ns.db.sealReceivedLockboxes and guid or nil
+end
+
+ns.OnDBReady(function()
+	local cutoff = time() - RECEIVED_KEEP_SECONDS
+	for guid, seen in pairs(ns.db.receivedLockboxes) do
+		if seen < cutoff then
+			ns.db.receivedLockboxes[guid] = nil
+		end
+	end
+end)
+
+for _, event in ipairs({ "MAIL_CLOSED", "TRADE_CLOSED", "GUILDBANKFRAME_CLOSED" }) do
+	ns.On(event, function()
+		receivingUntil = GetTime() + RECEIVE_GRACE
+	end)
+end
+
 -- Walks the bags once. Returns the first item to open (bag, slot, itemID) and
 -- how many are waiting; also tells the player about newly looted ignored items.
 local function ScanBags()
@@ -207,7 +287,17 @@ local function ScanBags()
 		for slot = 1, C_Container.GetContainerNumSlots(bag) do
 			local itemID = C_Container.GetContainerItemID(bag, slot)
 			local action = itemID and ns.GetAction(itemID)
-			if action == ns.OPEN then
+			local othersGUID = action == ns.OPEN and OthersLockboxGUID(bag, slot, itemID)
+			if othersGUID then
+				-- Say so once, when it's unlocked and would otherwise have opened.
+				if not toldSealed[othersGUID] and ns.db.enabled and not IsStillLocked(bag, slot, itemID) then
+					toldSealed[othersGUID] = true
+					ns.Print(
+						"%s came from another player, so it stays sealed. Open it yourself if it's yours to open.",
+						C_Container.GetContainerItemLink(bag, slot) or ns.ItemLink(itemID)
+					)
+				end
+			elseif action == ns.OPEN then
 				if not skipped[itemID] and MeetsLevel(itemID, level) and not IsStillLocked(bag, slot, itemID) then
 					local count = C_Container.GetContainerItemInfo(bag, slot)
 					waiting = waiting + (count and count.stackCount or 1)
@@ -225,6 +315,7 @@ local function ScanBags()
 		end
 	end
 	ignoredSeeded = true
+	lockboxesSeeded = true
 	return firstBag, firstSlot, firstID, waiting
 end
 

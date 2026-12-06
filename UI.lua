@@ -395,7 +395,13 @@ local function BuildGeneral(page)
 	Place(Checkbox(page, "Keep opening with a fishing pole equipped",
 		"Off by default, so opening clams doesn't interrupt your fishing. They open once you swap the pole out.",
 		function() return db.openWithFishingPole end,
-		function(v) db.openWithFishingPole = v; ns.RequestScan() end), 36, 40)
+		function(v) db.openWithFishingPole = v; ns.RequestScan() end), 36)
+	Place(Checkbox(page, "Leave other players' lockboxes sealed",
+		"For rogues picking boxes for others: a lockbox that arrives still locked by mail, trade or from "
+			.. "the guild bank is never opened automatically, even after you pick it.\n\n"
+			.. "Your own lockboxes still open once picked, and a box that comes back to you already unlocked opens as usual.",
+		function() return db.sealReceivedLockboxes end,
+		function(v) db.sealReceivedLockboxes = v; ns.RequestScan() end), 36, 40)
 
 	Place(Header(page, "Messages"), 4, 24)
 	Place(Checkbox(page, "Say when opening pauses for bag space",

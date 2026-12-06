@@ -22,6 +22,7 @@ local picker
 
 local skin -- EllesmereUI's skinning facade, once EUI hands it over
 local accentHeaders = {}
+local accentSliders = {}
 
 if EllesmereUI and EllesmereUI.RegisterSkin then
 	EllesmereUI.RegisterSkin(ADDON, function(S)
@@ -82,6 +83,9 @@ function ns.RecolorHeaders()
 			header:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
 		end
 	end
+	for _, slider in ipairs(accentSliders) do
+		slider.Recolor()
+	end
 end
 
 --------------------------------------------------------------------------------
@@ -125,7 +129,161 @@ local function Button(parent, text, width)
 	button:SetSize(width or 100, 22)
 	button:SetText(text)
 	Theme.Button(button)
+	-- Pin the label to the button: a re-fonted label otherwise keeps the width
+	-- it measured with the old font and wraps ("Ope / n").
+	local label = button:GetFontString()
+	label:ClearAllPoints()
+	label:SetPoint("LEFT", 2, 0)
+	label:SetPoint("RIGHT", -2, 0)
+	label:SetWordWrap(false)
 	return button
+end
+
+-- A horizontal 0..max slider with its value beside it. Blizzard theme: the
+-- stock settings slider. EllesmereUI theme: EUI's slider look (thin track,
+-- accent fill, round accent thumb, an editable value box), drawn here because
+-- the skinning API has no slider primitive.
+local function Slider(parent, minValue, maxValue, get, set)
+	local holder = CreateFrame("Frame", nil, parent)
+	holder:SetSize(250, 22)
+
+	if not UseEUI() then
+		local slider = CreateFrame("Frame", nil, holder, "MinimalSliderWithSteppersTemplate")
+		slider:SetAllPoints()
+		local right = MinimalSliderWithSteppersMixin.Label.Right
+		slider:Init(get(), minValue, maxValue, maxValue - minValue, {
+			[right] = CreateMinimalSliderFormatter(right, function(value)
+				return WHITE_FONT_COLOR:WrapTextInColorCode(tostring(math.floor(value + 0.5)))
+			end),
+		})
+		slider:RegisterCallback(MinimalSliderWithSteppersMixin.Event.OnValueChanged, function(_, value)
+			value = math.floor(value + 0.5)
+			if value ~= get() then
+				set(value)
+			end
+		end, holder)
+		holder.Refresh = function()
+			slider:SetValue(get())
+		end
+		holder.hitFrame = slider.Slider or slider
+		return holder
+	end
+
+	local slider = CreateFrame("Slider", nil, holder)
+	slider:SetOrientation("HORIZONTAL")
+	slider:SetPoint("LEFT", 6, 0)
+	slider:SetSize(190, 16)
+	slider:SetMinMaxValues(minValue, maxValue)
+	slider:SetValueStep(1)
+	slider:SetObeyStepOnDrag(true)
+	slider:EnableMouseWheel(true)
+
+	local track = slider:CreateTexture(nil, "BACKGROUND")
+	track:SetHeight(4)
+	track:SetPoint("LEFT")
+	track:SetPoint("RIGHT")
+	track:SetColorTexture(1, 1, 1, 0.12)
+
+	local thumb = slider:CreateTexture(nil, "OVERLAY")
+	thumb:SetTexture("Interface\\CHARACTERFRAME\\TempPortraitAlphaMask")
+	thumb:SetSize(12, 12)
+	slider:SetThumbTexture(thumb)
+
+	local fill = slider:CreateTexture(nil, "BORDER")
+	fill:SetHeight(4)
+	fill:SetPoint("LEFT", track, "LEFT")
+	fill:SetPoint("RIGHT", thumb, "CENTER")
+
+	local box = CreateFrame("EditBox", nil, holder)
+	box:SetSize(36, 20)
+	box:SetPoint("LEFT", slider, "RIGHT", 12, 0)
+	box:SetAutoFocus(false)
+	box:SetNumeric(true)
+	box:SetMaxLetters(2)
+	box:SetJustifyH("CENTER")
+	box:SetFontObject("GameFontHighlight")
+	skin.EditBox(box)
+	Theme.Font(box)
+
+	slider.Recolor = function()
+		local r, g, b = skin.GetAccentColor()
+		thumb:SetVertexColor(r, g, b, 1)
+		fill:SetColorTexture(r, g, b, 0.8)
+	end
+	slider.Recolor()
+	accentSliders[#accentSliders + 1] = slider
+
+	local updating = false
+	slider:SetScript("OnValueChanged", function(_, value)
+		value = math.floor(value + 0.5)
+		if not box:HasFocus() then
+			box:SetText(value)
+		end
+		if not updating and value ~= get() then
+			set(value)
+		end
+	end)
+	slider:SetScript("OnMouseWheel", function(self, delta)
+		self:SetValue(self:GetValue() + delta)
+	end)
+	local function Commit(self)
+		local value = math.max(minValue, math.min(maxValue, tonumber(self:GetText()) or get()))
+		self:ClearFocus()
+		slider:SetValue(value)
+		self:SetText(value)
+	end
+	box:SetScript("OnEnterPressed", Commit)
+	box:SetScript("OnEditFocusLost", function(self)
+		self:SetText(get())
+	end)
+	box:SetScript("OnEscapePressed", box.ClearFocus)
+
+	holder.Refresh = function()
+		updating = true
+		slider:SetValue(get())
+		box:SetText(get())
+		updating = false
+	end
+	holder.hitFrame = slider
+	return holder
+end
+
+-- Themes offered in the dropdown. `available` decides whether it can be picked.
+ns.THEMES = {
+	{ key = "BLIZZARD", label = "Blizzard" },
+	{ key = "EUI", label = "EllesmereUI", available = function() return ns.IsEUIAvailable() end },
+}
+
+local function ThemeDropdown(parent)
+	local dropdown = CreateFrame("DropdownButton", nil, parent, "WowStyle1DropdownTemplate")
+	dropdown:SetWidth(180)
+	dropdown:SetupMenu(function(_, root)
+		for _, theme in ipairs(ns.THEMES) do
+			local radio = root:CreateRadio(theme.label, function()
+				return ns.db.theme == theme.key
+			end, function()
+				if ns.db.theme ~= theme.key then
+					ns.db.theme = theme.key
+					StaticPopup_Show("AUTOCLAMFOREVER_RELOAD")
+				end
+			end, theme.key)
+			if theme.available and not theme.available() then
+				radio:SetEnabled(false)
+				radio:SetTooltip(function(tooltip)
+					GameTooltip_SetTitle(tooltip, theme.label)
+					GameTooltip_AddNormalLine(tooltip, "Needs " .. theme.label .. ", which isn't loaded.")
+				end)
+			end
+		end
+	end)
+	if UseEUI() then
+		skin.Dropdown(dropdown)
+	end
+	dropdown.Refresh = function(self)
+		self:GenerateMenu()
+	end
+	generalControls[#generalControls + 1] = dropdown
+	return dropdown
 end
 
 local function Checkbox(parent, label, tooltip, get, set)
@@ -207,39 +365,24 @@ local function BuildGeneral(page)
 		function() return db.enabled end,
 		function(v) ns.SetEnabled(v) end), 8)
 
-	-- Minimum free bag slots: a -/+ stepper.
-	local stepper = CreateFrame("Frame", nil, page)
-	stepper:SetSize(400, 26)
-	Place(stepper, 40, 32)
-	local label = Text(stepper, "GameFontHighlight", "Keep at least")
+	-- Minimum free bag slots.
+	local slotsRow = CreateFrame("Frame", nil, page)
+	slotsRow:SetSize(460, 26)
+	Place(slotsRow, 40, 32)
+	local label = Text(slotsRow, "GameFontHighlight", "Bag slots to keep free")
 	label:SetPoint("LEFT", 0, 0)
-	local minus = Button(stepper, "-", 24)
-	minus:SetPoint("LEFT", label, "RIGHT", 8, 0)
-	local value = Text(stepper, "GameFontNormalLarge")
-	value:SetWidth(30)
-	value:SetJustifyH("CENTER")
-	value:SetPoint("LEFT", minus, "RIGHT", 2, 0)
-	local plus = Button(stepper, "+", 24)
-	plus:SetPoint("LEFT", value, "RIGHT", 2, 0)
-	local suffix = Text(stepper, "GameFontHighlight", "bag slots free")
-	suffix:SetPoint("LEFT", plus, "RIGHT", 8, 0)
-	local function Step(delta)
-		db.minFreeSlots = math.max(0, math.min(ns.MIN_FREE_SLOTS_MAX, db.minFreeSlots + delta))
-		ns.RequestScan()
-		ns.RefreshUI()
-	end
-	minus:SetScript("OnClick", function() Step(IsShiftKeyDown() and -5 or -1) end)
-	plus:SetScript("OnClick", function() Step(IsShiftKeyDown() and 5 or 1) end)
-	stepper.Refresh = function()
-		value:SetText(db.minFreeSlots)
-		minus:SetEnabled(db.minFreeSlots > 0)
-		plus:SetEnabled(db.minFreeSlots < ns.MIN_FREE_SLOTS_MAX)
-	end
-	generalControls[#generalControls + 1] = stepper
-	local slotsHelp = "Opening pauses while you have fewer free slots than this, so drops still have room. "
-		.. "Profession bags don't count. 0 means never pause. Shift-click steps by 5."
-	AddTooltip(minus, "Bag slots to keep free", slotsHelp)
-	AddTooltip(plus, "Bag slots to keep free", slotsHelp)
+	local slider = Slider(slotsRow, 0, ns.MIN_FREE_SLOTS_MAX,
+		function() return db.minFreeSlots end,
+		function(value)
+			db.minFreeSlots = value
+			ns.RequestScan()
+			ns.RefreshStatus()
+		end)
+	slider:SetPoint("LEFT", label, "RIGHT", 14, 0)
+	generalControls[#generalControls + 1] = slider
+	AddTooltip(slider.hitFrame, "Bag slots to keep free",
+		"Opening pauses while you have fewer free slots than this, so drops still have room. "
+			.. "Profession bags don't count. 0 means never pause.")
 
 	Place(Checkbox(page, "Only outside dungeons and raids",
 		"Hold containers until you leave the instance, keeping slots free for drops.",
@@ -284,31 +427,16 @@ local function BuildGeneral(page)
 		"Left-click it to turn auto-opening on or off, right-click for this window.",
 		function() return not db.minimap.hide end,
 		function(v) ns.SetMinimapShown(v) end), 8)
-	local eui = Checkbox(page, "Use the EllesmereUI theme",
-		function()
-			if not ns.IsEUIAvailable() then
-				return "Needs EllesmereUI, which isn't loaded."
-			end
-			return "Paints this window with EllesmereUI's look, following your accent color and font. "
-				.. "Switching needs a UI reload. EllesmereUI can also turn third-party skins off per addon."
-		end,
-		function() return db.theme == "EUI" end,
-		function(v)
-			db.theme = v and "EUI" or "BLIZZARD"
-			StaticPopup_Show("AUTOCLAMFOREVER_RELOAD")
-		end)
-	Place(eui, 8)
-	local euiRefresh = eui.Refresh
-	eui.Refresh = function(self)
-		euiRefresh(self)
-		self:SetEnabled(ns.IsEUIAvailable())
-		local fs = self.Text or self.text
-		if ns.IsEUIAvailable() then
-			fs:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB())
-		else
-			fs:SetTextColor(GRAY_FONT_COLOR:GetRGB())
-		end
-	end
+	local themeRow = CreateFrame("Frame", nil, page)
+	themeRow:SetSize(400, 28)
+	Place(themeRow, 14)
+	local themeLabel = Text(themeRow, "GameFontHighlight", "Window theme")
+	themeLabel:SetPoint("LEFT", 0, 0)
+	local themes = ThemeDropdown(themeRow)
+	themes:SetPoint("LEFT", themeLabel, "RIGHT", 14, 0)
+	AddTooltip(themes, "Window theme",
+		"Blizzard: the stock game look.\nEllesmereUI: follows your EUI accent color, font and background. "
+			.. "EllesmereUI can also turn third-party skins off per addon.\n\nSwitching needs a UI reload.")
 end
 
 --------------------------------------------------------------------------------
@@ -684,7 +812,7 @@ local function BuildList(page)
 	list.count:SetJustifyH("RIGHT")
 
 	-- The list itself.
-	local scroll = CreateFrame("ScrollFrame", nil, page, "UIPanelScrollFrameTemplate")
+	local scroll = CreateFrame("ScrollFrame", nil, page, "ScrollFrameTemplate")
 	scroll:SetPoint("TOPLEFT", 4, -88)
 	scroll:SetPoint("BOTTOMRIGHT", -26, 4)
 	local content = CreateFrame("Frame", nil, scroll)
@@ -718,6 +846,13 @@ local function UpdateStatus()
 		state = "|cff40ff40On|r"
 	end
 	statusText:SetFormattedText("Auto-opening: %s     Waiting to open: %d", state, ns.waiting)
+end
+
+function ns.RefreshStatus()
+	ns.UpdateBroker()
+	if window and window:IsShown() then
+		UpdateStatus()
+	end
 end
 
 local function SelectTab(index)

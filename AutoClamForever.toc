@@ -7,6 +7,7 @@
 ## OptionalDeps: EllesmereUI
 ## SavedVariables: AUTOCLAMFOREVER_DB
 ## X-License: MIT
+## X-Curse-Project-ID: 1855175
 ## X-Website: https://github.com/kdim953/AutoClamForever
 
 Libs\LibStub.lua

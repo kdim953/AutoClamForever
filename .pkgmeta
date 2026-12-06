@@ -1,0 +1,11 @@
+package-as: AutoClamForever
+enable-nolib-creation: no
+
+ignore:
+  - .github
+  - .gitignore
+  - .gitattributes
+  - .pkgmeta
+  - AGENTS.md
+  - CURSEFORGE.md
+  - Art

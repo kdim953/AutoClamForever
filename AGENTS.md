@@ -18,3 +18,7 @@
   theme switches prompt a reload.
 - No Lua interpreter on this machine; `scratchpad/lualex.pl`-style bracket/block checks plus
   in-game `/reload` testing are the verification path.
+- Releases: CurseForge project 1855175. `.github/workflows/release.yml` runs the BigWigs packager
+  (Interface 16xxx = Forever) on any pushed tag; uploading needs the `CF_API_KEY` repo secret,
+  which the owner manages (never handle the token). Manual "Run workflow" = dry run, zip as an
+  artifact. CurseForge's own automatic packaging stays OFF to avoid double uploads.

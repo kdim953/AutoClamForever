@@ -25,7 +25,7 @@
       <stop offset="0.45" stop-color="#eef2ff"/>
       <stop offset="1" stop-color="#b9b3e6"/>
     </radialGradient>
-    <clipPath id="tile"><rect width="512" height="512" rx="96"/></clipPath>
+    <clipPath id="tile"><rect width="512" height="512"/></clipPath>
   </defs>
 
   <g clip-path="url(#tile)">

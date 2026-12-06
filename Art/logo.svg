@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c5a86"/>
+      <stop offset="1" stop-color="#0b2338"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.56" r="0.5">
+      <stop offset="0" stop-color="#7fd3ff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#7fd3ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shellTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe2b0"/>
+      <stop offset="1" stop-color="#e79a57"/>
+    </linearGradient>
+    <linearGradient id="shellBottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6b877"/>
+      <stop offset="1" stop-color="#b8612f"/>
+    </linearGradient>
+    <linearGradient id="inside" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a2a1c"/>
+      <stop offset="1" stop-color="#8e4a2c"/>
+    </linearGradient>
+    <radialGradient id="pearl" cx="0.38" cy="0.34" r="0.7">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.45" stop-color="#eef2ff"/>
+      <stop offset="1" stop-color="#b9b3e6"/>
+    </radialGradient>
+    <clipPath id="tile"><rect width="512" height="512" rx="96"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <circle cx="256" cy="290" r="230" fill="url(#glow)"/>
+    <!-- sea-floor waves -->
+    <path d="M0 440 Q64 418 128 440 T256 440 T384 440 T512 440 V512 H0 Z" fill="#0a1c2d" opacity="0.7"/>
+  </g>
+
+  <!-- "auto" loop arrow circling the clam -->
+  <g fill="none" stroke="#7fd3ff" stroke-width="18" stroke-linecap="round">
+    <path d="M 92 236 A 170 170 0 0 1 372 118"/>
+    <path d="M 420 300 A 170 170 0 0 1 150 418"/>
+  </g>
+  <path d="M 404 104 L 392 160 L 344 128 Z" fill="#7fd3ff"/>
+  <path d="M 116 436 L 126 380 L 176 410 Z" fill="#7fd3ff"/>
+
+  <!-- upper shell, tipped open: a scallop fan from the hinge -->
+  <g transform="rotate(-14 256 300)">
+    <path d="M256 300 L126 214 Q118 150 170 118 Q206 92 256 88 Q306 92 342 118 Q394 150 386 214 Z"
+          fill="url(#shellTop)" stroke="#8a4320" stroke-width="6" stroke-linejoin="round"/>
+    <g stroke="#c9763c" stroke-width="7" stroke-linecap="round" opacity="0.85">
+      <line x1="256" y1="296" x2="256" y2="104"/>
+      <line x1="256" y1="296" x2="206" y2="112"/>
+      <line x1="256" y1="296" x2="306" y2="112"/>
+      <line x1="256" y1="296" x2="164" y2="140"/>
+      <line x1="256" y1="296" x2="348" y2="140"/>
+      <line x1="256" y1="296" x2="138" y2="186"/>
+      <line x1="256" y1="296" x2="374" y2="186"/>
+    </g>
+  </g>
+
+  <!-- lower shell: a ribbed bowl, its dark inside showing at the lip -->
+  <path d="M116 304 Q256 286 396 304 Q386 404 256 420 Q126 404 116 304 Z"
+        fill="url(#shellBottom)" stroke="#8a4320" stroke-width="6" stroke-linejoin="round"/>
+  <g stroke="#a5532a" stroke-width="6" stroke-linecap="round" opacity="0.75">
+    <line x1="256" y1="330" x2="256" y2="410"/>
+    <line x1="214" y1="330" x2="206" y2="404"/>
+    <line x1="298" y1="330" x2="306" y2="404"/>
+    <line x1="172" y1="326" x2="160" y2="390"/>
+    <line x1="340" y1="326" x2="352" y2="390"/>
+  </g>
+  <ellipse cx="256" cy="306" rx="128" ry="22" fill="url(#inside)" stroke="#8a4320" stroke-width="5"/>
+
+  <!-- pearl -->
+  <circle cx="256" cy="318" r="46" fill="url(#pearl)" stroke="#8f88c4" stroke-width="3"/>
+  <ellipse cx="240" cy="300" rx="14" ry="9" fill="#ffffff" opacity="0.9" transform="rotate(-30 240 300)"/>
+
+  <!-- sparkles -->
+  <g fill="#fff6d6">
+    <path d="M330 236 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6 Z"/>
+    <path d="M178 250 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z"/>
+  </g>
+</svg>

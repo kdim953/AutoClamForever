@@ -1,0 +1,21 @@
+## Interface: 16001
+## Title: AutoClam Forever
+## Notes: Opens clams, coin purses, crates and unlocked lockboxes in your bags automatically. /acf for options.
+## Author: kdim953
+## Version: 1.0.0
+## IconTexture: Interface\Icons\INV_Misc_Shell_03
+## OptionalDeps: EllesmereUI
+## SavedVariables: AUTOCLAMFOREVER_DB
+## X-License: MIT
+## X-Website: https://github.com/kdim953/AutoClamForever
+
+Libs\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.xml
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\lib.xml
+
+Data.lua
+Core.lua
+Opener.lua
+Minimap.lua
+UI.lua
